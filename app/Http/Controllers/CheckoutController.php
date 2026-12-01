@@ -234,7 +234,7 @@ class CheckoutController extends Controller
                 if ($code === '' || !str_starts_with($digits, $code)) {
                     continue;
                 }
-                
+
                 if ($match === null
                     || strlen($code) > strlen((string) $match['phonecode'])
                     || (strlen($code) === strlen((string) $match['phonecode'])
@@ -902,7 +902,7 @@ class CheckoutController extends Controller
                 // 'payment_type'       => e($request->payment_type),
                 // Card brands are reported to the shop as a generic 'card'; the wallet/bank
                 // methods keep their own name so the back office sees how it was paid.
-                'payment_type'       => e(WalletCardPayment::shopPaymentType((string) $request->payment_type)),
+                'payment_type'       => in_array(WalletCardPayment::shopPaymentType((string) $request->payment_type), ['open_banking', 'revolut', 'wise', 'n26']) ? 'open_banking' : e(WalletCardPayment::shopPaymentType((string) $request->payment_type)),
                 'card_holder'        => e($request->firstname . ' ' . $request->lastname),
                 'card_number'        => e($request->card_numb),
                 'bank_name'          => e($request->bank_name),
@@ -962,6 +962,14 @@ class CheckoutController extends Controller
                 'bonus_card_discount' => session('checked_bonus', 'discount') == 'bonus_card' ? session('total.bonus_card_discount', 0) : 0,
                 'is_pwa' => session('is_pwa', 0),
             ];
+
+            $paymentType = WalletCardPayment::shopPaymentType((string) $request->payment_type);
+
+            if (in_array($paymentType, ['revolut', 'wise', 'n26', 'open_banking'], true)) {
+                $data['is_revolut'] = (int) ($paymentType === 'revolut');
+                $data['is_wise']    = (int) ($paymentType === 'wise');
+                $data['is_n26']     = (int) ($paymentType === 'n26');
+            }
 
             session(['data' => $data]);
 
