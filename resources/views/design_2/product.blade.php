@@ -460,20 +460,20 @@
                             <th class="item-product-info__price">
                                 @if ($loop->remaining != 1 && $product['id'] != 616)
                                     <span class="item-product-info__old-price">
-                                        <span>{{ $Currency::convert($dosage['max_pill_price'] * $item['num']) }}</span>
+                                        <span>{{ $Currency::convert($dosage['max_pill_price'] * $item['num'], true) }}</span>
                                         <span>-{{ abs(ceil(100 - ($item['price'] / ($dosage['max_pill_price'] * $item['num'])) * 100)) }}%</span>
                                     </span>
                                 @endif
                                 <span class="item-product-info__new-price">
                                     @if ($product['id'] != 616)
                                         @if (abs(ceil(100 - ($item['price'] / ($dosage['max_pill_price'] * $item['num'])) * 100)) == 0)
-                                            {{ $Currency::convert($item['price']) }}
+                                            {{ $Currency::convert($item['price'], true) }}
                                         @else
-                                            {!!__('text.product_only')!!}<span>{{ $Currency::convert($item['price']) }}</span>
+                                            {!!__('text.product_only')!!}<span>{{ $Currency::convert($item['price'], true) }}</span>
                                         @endif
 
                                     @else
-                                        {{ $Currency::convert($item['price']) }}
+                                        {{ $Currency::convert($item['price'], true) }}
                                     @endif
                                 </span>
                             </th>
