@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ str_replace('_', '-', App::currentLocale()) }}">
 
 <head>
     <title>{{ __('text.success_title') }}</title>
@@ -86,7 +86,7 @@
                             <div class="currency header__select">
                                 <h2 class="header__caption">{{ __('text.checkout_currency') }}</h2>
                                 <select name="form[]" id="currency_select" class="form"
-                                    onclick="location.href=this.options[this.selectedIndex].value" data-scroll>
+                                    onchange="location.href=this.options[this.selectedIndex].value" data-scroll>
                                     @foreach ($Currency::GetAllCurrency() as $item)
                                         <option value="{{ url()->current() }}/curr={{ $item['code'] }}"
                                             @if (session('currency') == $item['code']) selected @endif>
@@ -121,19 +121,19 @@
                             <div class="header__partners">
                                 <div class="header__partner">
                                     <img loading="lazy" src="{{ asset('style_checkout/images/partners/geotrust.svg') }}"
-                                        width="90" height="30" alt="Awesome image">
+                                        width="90" height="30" alt="GeoTrust">
                                 </div>
                                 <div class="header__partner">
                                     <img loading="lazy" src="{{ asset('style_checkout/images/partners/norton.svg') }}" width="70"
-                                        height="40" alt="Awesome image">
+                                        height="40" alt="Norton">
                                 </div>
                                 <div class="header__partner">
                                     <img loading="lazy" src="{{ asset('style_checkout/images/partners/comodo.svg') }}" width="90"
-                                        height="30" alt="Awesome image">
+                                        height="30" alt="Comodo">
                                 </div>
                                 <div class="header__partner">
                                     <img loading="lazy" src="{{ asset('style_checkout/images/partners/mcafee.svg') }}" width="80"
-                                        height="25" alt="Awesome image">
+                                        height="25" alt="McAfee">
                                 </div>
                             </div>
                         </div>
@@ -161,19 +161,19 @@
                     {{ __('text.success_charge') }}<b>{{ $Currency::convert($successOrderPage['checkout_total'] ?? 0) }}</b>, {{ __('text.success_amount') }}
                 </div>
                 @if (!empty($successOrder['gift_card']))
-					<div class="gift_block">
-						@foreach ($successOrder['gift_card'] as $card)
-							<div class="gift">
-								<div class="gift_text">{{ __('text.common_gift_card') }} {{ $Currency::convert($card['price']) }}</div>
-								<img loading="lazy" src="{{ asset("style_checkout/images/gift_card_img.svg") }}" class="gift_img">
-								<div class="gift_code">
-									<div class="code_text" id="code_text">{{ $card['code'] }}</div>
-									<img loading="lazy" src="{{ asset("style_checkout/images/icons/copy.png") }}" id="copy_img">
-								</div>
-							</div>
-						@endforeach
-					</div>
-				@endif
+                    <div class="gift_block">
+                        @foreach ($successOrder['gift_card'] as $card)
+                            <div class="gift">
+                                <div class="gift_text">{{ __('text.common_gift_card') }} {{ $Currency::convert($card['price']) }}</div>
+                                <img loading="lazy" src="{{ asset('style_checkout/images/gift_card_img.svg') }}" class="gift_img">
+                                <div class="gift_code">
+                                    <div class="code_text">{{ $card['code'] }}</div>
+                                    <img loading="lazy" src="{{ asset('style_checkout/images/icons/copy.png') }}" class="copy_img gift_copy" alt="">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
 
                 <div class="succes__block">
                     <div style="margin-bottom: 15px">
@@ -196,18 +196,18 @@
                         </div>
                         <div class="traking_full_block">
                             <div class="track_url_qr">
-                                <img id="qr_code" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode(session('order.track_url')) }}" width="160" height="160">
+                                <img id="qr_code" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode(session('order.track_url')) }}" width="160" height="160" alt="QR">
                             </div>
                             <div class="traking_block_input">
                                 <div class="track_url_copy">
                                     <input type="text" id="order_track_url" value="{{ session('order.track_url') }}" readonly aria-label="{{ __('text.track_url_copy_label') }}">
                                     <button type="button" id="copy_track_url" onclick="copyTrackUrl()" title="{{ __('text.track_url_copy_button') }}">
-                                        <img src="{{ asset('style_checkout/images/icons/copy.png') }}" id="copy_img">
+                                        <img src="{{ asset('style_checkout/images/icons/copy.png') }}" class="copy_img" alt="">
                                     </button>
                                 </div>
                                 <div class="track_url_actions">
                                     <button type="button" class="print_order_btn" onclick="printOrderPage()">
-                                        <img loading="lazy" src="{{ asset('style_checkout/images/icons/print.svg') }}" width="18" height="18">
+                                        <img loading="lazy" src="{{ asset('style_checkout/images/icons/print.svg') }}" width="18" height="18" alt="">
                                         <span style="color: white">{{ __('text.track_url_print_button') }}</span>
                                     </button>
                                 </div>
@@ -227,12 +227,11 @@
                     <div class="succes__row">
                         <a style="cursor: pointer;" class="succes__button button call_button" id="succes__button">
                             <svg width="18" height="18">
-                                <use xlink:class="succes__link"
-                                    href="{{ asset('style_checkout/images/icons/icons.svg') }}#svg-phone"></use>
+                                <use href="{{ asset('style_checkout/images/icons/icons.svg') }}#svg-phone"></use>
                             </svg>
                             <span>{{ __('text.success_call_me') }}</span>
                         </a>
-                        <p id = "thank" hidden>
+                        <p id="thank" hidden>
                             {{ __('text.success_shortly') }}
                         </p>
                         <p class="succes__phones">
@@ -274,9 +273,16 @@
     @endif --}}
 
     <script>
-        $(".succes__button").click(function() {
-            document.getElementById("succes__button").style.display = 'none';
-            document.getElementById("thank").hidden = false;
+        $(".call_button").on("click", function () {
+            $(this).hide();
+            $("#thank").prop("hidden", false);
+        });
+
+        $(".gift_copy").on("click", function () {
+            var text = $(this).siblings(".code_text").text().trim();
+            var input = $("<textarea>").val(text).appendTo("body").select();
+            document.execCommand("copy");
+            input.remove();
         });
     </script>
 </body>
