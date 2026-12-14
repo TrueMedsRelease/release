@@ -119,7 +119,7 @@
 <main class="enter-info {{ \App\Services\CheckoutSkin::cssClasses() }}" data-checkout-skin="{{ \App\Services\CheckoutSkin::id() }}"
     @if ($ck('email_typo_hint')) data-ck-text-typo="{{ __('text.checkout_email_typo') }}" data-ck-text-typo-fix="{{ __('text.checkout_email_typo_fix') }}" @endif>
     <div class="enter-info__container">
-        <form id="order_form" class="enter-info__form">
+        <form id="order_form" class="enter-info__form" novalidate>
             @csrf
             <aside class="enter-info__sidebar">
                 <p class="timer1" style="font-weight: 800; font-size: 1.2rem; margin-bottom:10px;">

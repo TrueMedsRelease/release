@@ -145,6 +145,7 @@ h6 {
   bottom: calc(100% + 6px);
   left: 50%;
   margin-left: -80px;
+  font-size: 14px;
 }
 
 /* Popup arrow */
@@ -4290,4 +4291,9 @@ html { scroll-behavior: smooth; }
     opacity: 1;
     filter: none;
     cursor: pointer;
+}
+
+.field-error {
+    border-radius: 12px;
+    transition: box-shadow .2s;
 }
