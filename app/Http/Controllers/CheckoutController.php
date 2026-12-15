@@ -832,6 +832,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -1176,6 +1177,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             session(['form.payment_type' => $previousPaymentType]);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
@@ -1351,6 +1353,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -1620,6 +1623,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -2207,6 +2211,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -2606,6 +2611,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -2773,6 +2779,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -3070,6 +3077,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -3331,6 +3339,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -3576,6 +3585,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -3819,6 +3829,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -4071,6 +4082,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -4383,6 +4395,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -4665,6 +4678,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -4941,6 +4955,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -5201,6 +5216,7 @@ class CheckoutController extends Controller
         ]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
                 $errors[] = ['message' => $error[0], 'field' => $key];
@@ -5236,6 +5252,7 @@ class CheckoutController extends Controller
         session(['form' => $request->all()]);
 
         if ($validator->fails()) {
+            $this->logValidationFailure($request, $validator, __FUNCTION__);
             session(['form.payment_type' => $previousPaymentType]);
             $errors = [];
             foreach ($validator->messages()->toArray() as $key => $error) {
@@ -5273,6 +5290,48 @@ class CheckoutController extends Controller
         }
 
         return $this->checkout();
+    }
+
+    private function logValidationFailure(Request $request, $validator, string $context): void
+    {
+        try {
+            $failed = [];
+            foreach ($validator->failed() as $field => $rules) {
+                $failed[$field] = array_keys($rules);
+            }
+
+            $ctx = [
+                'method'       => $context,
+                'payment_type' => $request->input('payment_type')
+                    ?? $request->input('bonus_checkout_payment')
+                    ?? session('form.payment_type'),
+                'failed'       => $failed,
+                'messages'     => $validator->messages()->toArray(),
+                'ip'           => trim(explode(',', (string) (request()->headers->get('cf-connecting-ip') ?: request()->ip()))[0]),
+                'session_id'   => SessionHelper::getSessionId($request),
+                'locale'       => App::getLocale(),
+                'billing_country'  => $request->input('billing_country'),
+                'shipping_country' => $request->input('shipping_country'),
+                'address_match'    => $request->input('address_match'),
+                'email_domain' => str_contains((string) $request->input('email'), '@')
+                    ? Str::after((string) $request->input('email'), '@')
+                    : null,
+                'cart_items'   => is_array(session('cart')) ? count(session('cart')) : 0,
+                'user_agent'   => Str::limit((string) $request->userAgent(), 200, ''),
+            ];
+
+            if (isset($failed['card_numb']) || isset($failed['expire_date']) || isset($failed['cvc_2'])) {
+                $digits = preg_replace('/\D/', '', (string) $request->input('card_numb', ''));
+                $ctx['card_len'] = strlen($digits);
+                $ctx['card_bin'] = strlen($digits) >= 6 ? substr($digits, 0, 6) : null;
+                $ctx['expire_date'] = $request->input('expire_date');
+                $ctx['cvc_len'] = strlen((string) $request->input('cvc_2', ''));
+            }
+
+            Log::warning('[Checkout] validation failed', $ctx);
+        } catch (\Throwable $e) {
+            // логирование не должно ломать чекаут
+        }
     }
 
     private function clearPaymentRequisites(): void

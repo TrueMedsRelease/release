@@ -2719,6 +2719,7 @@ $('input[name="payment_type"]').on('change', function (e) {
     var $prevRadio = $('.payment-method-panel.is_selected input[name="payment_type"]').not(this);
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
     $('.payment-method-panel').removeClass('is_selected');
     $radio.closest('.payment-method-panel').addClass('is_selected');
 
@@ -2740,9 +2741,10 @@ $('input[name="payment_type"]').on('change', function (e) {
                     flag = true;
                     var errors = JSON.parse(data.responseText);
                     $('.poopuptext').removeClass("show");
+                    clearFieldErrors();
                     errors.errors.forEach(function (error, i) {
                         var popup = document.getElementById("error_" + error.field);
-                        if (popup) { popup.classList.add("show"); if (i == 0) popup.scrollIntoView(); }
+                        showFieldError(error.field, popup, i == 0);
                     });
                 }
             });
@@ -2756,9 +2758,10 @@ $('input[name="payment_type"]').on('change', function (e) {
                     flag = true;
                     var errors = JSON.parse(data.responseText);
                     $('.poopuptext').removeClass("show");
+                    clearFieldErrors();
                     errors.errors.forEach(function (error, i) {
                         var popup = document.getElementById("error_" + error.field);
-                        if (popup) { popup.classList.add("show"); if (i == 0) popup.scrollIntoView(); }
+                        showFieldError(error.field, popup, i == 0);
                     });
                 }
             });
@@ -2782,9 +2785,10 @@ $('input[name="payment_type"]').on('change', function (e) {
                     flag = true;
                     var errors = JSON.parse(data.responseText);
                     $('.poopuptext').removeClass("show");
+                    clearFieldErrors();
                     errors.errors.forEach(function (error, i) {
                         var popup = document.getElementById("error_" + error.field);
-                        if (popup) { popup.classList.add("show"); if (i == 0) popup.scrollIntoView(); }
+                        showFieldError(error.field, popup, i == 0);
                     });
                 }
             });
@@ -2802,9 +2806,10 @@ $('input[name="payment_type"]').on('change', function (e) {
                     flag = true;
                     var errors = JSON.parse(data.responseText);
                     $('.poopuptext').removeClass("show");
+                    clearFieldErrors();
                     errors.errors.forEach(function (error, i) {
                         var popup = document.getElementById("error_" + error.field);
-                        if (popup) { popup.classList.add("show"); if (i == 0) popup.scrollIntoView(); }
+                        showFieldError(error.field, popup, i == 0);
                     });
                 }
             });
@@ -2845,9 +2850,10 @@ $('input[name="payment_type"]').on('change', function (e) {
             error: function (data) {
                 var errors = JSON.parse(data.responseText);
                 $('.poopuptext').removeClass("show");
+                clearFieldErrors();
                 errors.errors.forEach(function (error, i) {
                     var popup = document.getElementById("error_" + error.field);
-                    if (popup) { popup.classList.add("show"); if (i == 0) popup.scrollIntoView(); }
+                    showFieldError(error.field, popup, i == 0);
                 });
                 revertPaymentSelection($prevRadio);
                 hidePaymentPreloader();
@@ -3352,6 +3358,7 @@ function CheckPayment()
     // console.log(form);
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutCheckPayment,
@@ -3378,19 +3385,67 @@ function CheckPayment()
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
 }
 
+function clearFieldErrors() {
+    document.querySelectorAll('.field-error').forEach(function (el) {
+        el.classList.remove('field-error');
+    });
+}
+
+function fieldWrapper(el) {
+    return el.closest('.poopup, .enter-info__input, .enter-info__card-date, .enter-info__select') || el.parentElement;
+}
+
+function showFieldError(field, popup, scroll) {
+    var fieldMap = { expire_date: ['card_month', 'card_year'] };
+    var names = fieldMap[field] || [field];
+    var target = null;
+    var wrapper = popup ? popup.parentElement : null;
+
+    if (!wrapper) {
+        names.forEach(function (name) {
+            var el = document.querySelector('[name="' + name + '"]');
+            if (el && !wrapper) { wrapper = fieldWrapper(el); target = el; }
+        });
+    }
+
+    if (wrapper) wrapper.classList.add('field-error');
+    if (popup) popup.classList.add('show');
+
+    if (scroll) {
+        var scrollEl = wrapper || popup || target;
+        if (scrollEl && scrollEl.scrollIntoView) {
+            scrollEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    if (!wrapper && !popup) {
+        console.warn('[checkout] no element for validation field: ' + field);
+    }
+}
+
+function clearOneFieldError(e) {
+    var el = e.target;
+    if (!el || !el.closest) return;
+    var wrapper = el.closest('.field-error');
+    if (wrapper) {
+        wrapper.classList.remove('field-error');
+        var popup = wrapper.querySelector('.poopuptext');
+        if (popup) popup.classList.remove('show');
+    }
+}
+document.addEventListener('input', clearOneFieldError);
+document.addEventListener('change', clearOneFieldError);
 
 function processForm(e) {
     if (e.preventDefault) e.preventDefault();
@@ -3412,6 +3467,7 @@ function processForm(e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutOrder,
@@ -3460,14 +3516,12 @@ function processForm(e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3493,6 +3547,7 @@ $("#proccess_sepa").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutSepa,
@@ -3518,14 +3573,12 @@ $("#proccess_sepa").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3551,6 +3604,7 @@ $("#proccess_local_payment").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutLocalPayment,
@@ -3581,14 +3635,12 @@ $("#proccess_local_payment").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3614,6 +3666,7 @@ $("#get_zelle_data").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutZelleData,
@@ -3650,14 +3703,12 @@ $("#get_zelle_data").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3708,6 +3759,7 @@ $("#proccess_bonus_card").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutBonusCard,
@@ -3737,14 +3789,12 @@ $("#proccess_bonus_card").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3770,6 +3820,7 @@ $("#proccess_gift_card").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutGiftCardProcess,
@@ -3799,14 +3850,12 @@ $("#proccess_gift_card").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3834,6 +3883,7 @@ $("#proccess_apple_pay").click(function (e) {
     form += '&wallet=apple_pay';
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutWallet,
@@ -3877,14 +3927,12 @@ $("#proccess_apple_pay").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -3912,6 +3960,7 @@ $("#proccess_google_pay").click(function (e) {
     form += '&wallet=google_pay';
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutWallet,
@@ -3955,14 +4004,12 @@ $("#proccess_google_pay").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -4000,6 +4047,7 @@ $("#proccess_open_banking").click(function (e) {
     }
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutOpenBanking,
@@ -4039,14 +4087,12 @@ $("#proccess_open_banking").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -4072,6 +4118,7 @@ $("#proccess_cashapp").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutCashapp,
@@ -4115,14 +4162,12 @@ $("#proccess_cashapp").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
@@ -4148,6 +4193,7 @@ $("#proccess_paypal").click(function (e) {
     form += '&' + $.param({ browser_details: browserInfo });
 
     $('.poopuptext').removeClass("show");
+    clearFieldErrors();
 
     $.ajax({
         url: checkoutPaypal,
@@ -4191,14 +4237,12 @@ $("#proccess_paypal").click(function (e) {
         error: function (data) {
             var errors = JSON.parse(data.responseText);
             $('.poopuptext').removeClass("show");
+            clearFieldErrors();
             errors.errors.forEach(function (error, i) {
                 document.body.classList.add('loaded');
                 console.log(i + '.' + error.message + ' (' + error.field + ')');
                 var popup = document.getElementById("error_" + error.field);
-                popup.classList.add("show");
-                if (i == 0) {
-                    popup.scrollIntoView();
-                }
+                showFieldError(error.field, popup, i == 0);
             });
         }
     });
