@@ -5320,6 +5320,19 @@ class CheckoutController extends Controller
                 'user_agent'   => Str::limit((string) $request->userAgent(), 200, ''),
             ];
 
+            $loggableFields = [
+                'email', 'alt_email', 'phone', 'alt_phone', 'firstname', 'lastname',
+                'billing_country', 'billing_city', 'billing_address', 'billing_zip',
+                'shipping_country', 'shipping_city', 'shipping_address', 'shipping_zip',
+                'address_match', 'bank_name',
+            ];
+            $ctx['input'] = [];
+            foreach ($loggableFields as $name) {
+                if ($request->has($name)) {
+                    $ctx['input'][$name] = Str::limit((string) $request->input($name), 255, '...');
+                }
+            }
+
             if (isset($failed['card_numb']) || isset($failed['expire_date']) || isset($failed['cvc_2'])) {
                 $digits = preg_replace('/\D/', '', (string) $request->input('card_numb', ''));
                 $ctx['card_len'] = strlen($digits);
@@ -5476,9 +5489,6 @@ class CheckoutController extends Controller
             && filter_var($response['paymethod_error'], FILTER_VALIDATE_BOOLEAN) === true;
     }
 
-    /**
-     * Phone code for an ISO country code, or null if the country is unknown/missing.
-     */
     private function findPhoneCode($iso): ?string
     {
         if (!is_string($iso) || $iso === '') {
