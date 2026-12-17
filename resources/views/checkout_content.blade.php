@@ -242,7 +242,7 @@
                                 </div>
                             @endif
                             @if (session('total.bonus_checkout', 0) > 0)
-                                <div class="your-order__row">
+                                <div class="your-order__row ck-payment-discount">
                                     <div class="your-order__checkbox checkbox">
                                         <span class="checkbox__text" style="padding-left: 0;"><b style="font-weight: 500; color: var(--red);">{{ __('text.checkout_payment_discount') }}</b></span>
                                     </div>
@@ -430,6 +430,19 @@
                                         $total_discount += session('total.secret_package', 0);
 
                                         $saving = $total_discount - session('total.checkout_total') + session('total.gift_card_discount');
+
+                                        $ckHasBase = session('total.bonus_checkout', 0) > 0;
+                                        $ckTotalBase = session('total.checkout_total_base', session('total.checkout_total'));
+                                        $ckPercent = function ($total) use ($total_discount) {
+                                            $p = ceil(100 - ($total / $total_discount) * 100);
+                                            return ($p < 0 ? '' : '-') . $p . '%';
+                                        };
+                                        $ckPrice = function ($pay, $base) use ($ckHasBase) {
+                                            if (!$ckHasBase) {
+                                                return e($pay);
+                                            }
+                                            return '<span class="ck-price"><span class="ck-price-pay">' . e($pay) . '</span><span class="ck-price-base">' . e($base) . '</span></span>';
+                                        };
                                     @endphp
 
                                     @if (session('checked_bonus', 'discount') == 'gift_card' && session()->has('gift_card') && session('total.gift_card_discount', 0) > 0 && session('total.gift_card_discount', 0) >= session('total.checkout_total'))
@@ -439,7 +452,7 @@
                                     @else
                                         @if ((int)$total_discount_product == ((int)session('total.product_total') - (int)session('total.bonus_total')))
                                             <div class="totals-order__total" style="color: var(--green); font-size:18px;">
-                                                {{ session('total.checkout_total_in_currency') }}
+                                                {!! $ckPrice(session('total.checkout_total_in_currency'), session('total.checkout_total_base_in_currency')) !!}
                                             </div>
                                         @else
                                             <p class="totals-order__old-price">
@@ -447,19 +460,15 @@
                                                     {{ $Currency::convert($total_discount) }}
                                                 </span>
                                                 <span id="discount_text" style="text-decoration: none;">
-                                                    @if (ceil(100 - (session('total.checkout_total') / $total_discount) * 100) < 0)
-                                                        {{ ceil(100 - (session('total.checkout_total') / $total_discount) * 100) }}%
-                                                    @else
-                                                        -{{ ceil(100 - (session('total.checkout_total') / $total_discount) * 100) }}%
-                                                    @endif
+                                                    {!! $ckPrice($ckPercent(session('total.checkout_total')), $ckPercent($ckTotalBase)) !!}
                                                 </span>
                                             </p>
                                             <div class="totals-order__savings" style="color: rgb(148, 148, 148);font-size: 13px;">
                                                 {{__('text.checkout_savings')}}
-                                                <span id="saving">{{ $Currency::convert($saving) }}</span>
+                                                <span id="saving">{!! $ckPrice($Currency::convert($saving), $Currency::convert($saving - ($ckTotalBase - session('total.checkout_total')))) !!}</span>
                                             </div>
                                             <div class="totals-order__total" style="color: var(--green); font-size:18px;">
-                                                {{ session('total.checkout_total_in_currency') }}
+                                                {!! $ckPrice(session('total.checkout_total_in_currency'), session('total.checkout_total_base_in_currency')) !!}
                                             </div>
                                         @endif
                                     @endif

@@ -2238,6 +2238,67 @@
                     document.getElementById("info_text_crypto").hidden = true;
                 }
             }));
+
+
+            document.addEventListener('selectCallback', function (e) {
+                var sel = e.detail && e.detail.select;
+                if (!sel || sel.id !== 'payment_type') return;
+
+                var type = sel.value;
+                var $form = $('#order_form');
+                if (!$form.length) $form = $('form[data-checkout-form]');
+
+                var form = $form.serialize() + '&bonus_checkout_payment=' + encodeURIComponent(type);
+
+                if (typeof showPaymentPreloader === 'function') showPaymentPreloader();
+
+                $.ajax({
+                    url: checkoutRecalculation,
+                    type: 'POST',
+                    cache: false,
+                    dataType: 'html',
+                    data: form,
+                    success: function (data) {
+                        var parsed;
+                        try { parsed = JSON.parse(data); } catch (err) {
+                            if (typeof hidePaymentPreloader === 'function') hidePaymentPreloader();
+                            return;
+                        }
+
+                        if (parsed.success == true) {
+                            $('.wrapper').html(parsed.html);
+
+                            setTimeout(function () {
+                                if (window.__selectsInstance && typeof window.__selectsInstance.selectsInit === 'function') {
+                                    try { window.__selectsInstance.selectsInit(document.querySelectorAll('.wrapper select')); } catch (err) {}
+                                }
+                                if (typeof rebindPaymentMethods === 'function') rebindPaymentMethods();
+                                if (typeof applyPaymentLockIfNeeded === 'function') applyPaymentLockIfNeeded();
+                                if (typeof scrollToPaymentContent === 'function') scrollToPaymentContent();
+                                if (typeof hidePaymentPreloader === 'function') hidePaymentPreloader();
+                            }, 50);
+                        } else {
+                            alert(parsed.text || 'Error');
+                            if (typeof hidePaymentPreloader === 'function') hidePaymentPreloader();
+                        }
+                    },
+                    error: function (xhr) {
+                        if (typeof hidePaymentPreloader === 'function') hidePaymentPreloader();
+                        var errors = {};
+                        try { errors = JSON.parse(xhr.responseText); } catch (err) {}
+                        if (errors.errors) {
+                            $('.poopuptext').removeClass('show');
+                            if (typeof clearFieldErrors === 'function') clearFieldErrors();
+                            errors.errors.forEach(function (error, i) {
+                                var popup = document.getElementById('error_' + error.field);
+                                if (typeof showFieldError === 'function') showFieldError(error.field, popup, i == 0);
+                            });
+                        }
+                    }
+                });
+            });
+
+
             const copyBtns = document.querySelectorAll(".details-payment__copy-button");
             const unsecuredCopyToClipboard = text => {
                 const textArea = document.createElement("textarea");
