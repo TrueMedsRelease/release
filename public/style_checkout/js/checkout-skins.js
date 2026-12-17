@@ -224,6 +224,7 @@
         if (!r || !has('multistep')) return;
 
         window.__ckStep = step;
+        r.classList.toggle('ck-on-payment', step === 2);
 
         r.querySelectorAll('[data-ck-step]').forEach(function (el) {
             el.classList.toggle('ck-step-hidden', parseInt(el.getAttribute('data-ck-step'), 10) !== step);
@@ -709,7 +710,7 @@
             if (!el || el.tagName !== 'INPUT' || !el.closest('#order_form')) return;
             if (stepOf(el) !== 1) return;
             e.preventDefault();
-            
+
             var missing = invalidFields(1).filter(function (name) { return name !== el.name; });
             if (missing.length) {
                 scrollToField(missing[0]);

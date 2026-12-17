@@ -391,6 +391,14 @@ class Cart extends Model
             ]);
         }
 
+        $checkout_total_base_in_currency = $checkout_total_in_currency;
+        if (!$is_only_card && $bonus_checkout > 0) {
+            $checkout_total_base_in_currency = Currency::SumInCurrency([
+                $checkout_total_in_currency,
+                Currency::Convert($bonus_checkout),
+            ]);
+        }
+
         if ($is_only_card) {
             $checkout_total = $all;
         } else {
@@ -419,6 +427,8 @@ class Cart extends Model
             'checkout_total'             => $checkout_total,
             'checkout_total_eur'         => round($checkout_total * $eur, 2),
             'checkout_total_in_currency' => $checkout_total_in_currency,
+            'checkout_total_base'        => $checkout_total + ($is_only_card ? 0 : $bonus_checkout),
+            'checkout_total_base_in_currency' => $checkout_total_base_in_currency,
             "all"                        => $all,
             "all_in_currency"            => $all_in_currency,
             "is_only_card"               => $is_only_card,

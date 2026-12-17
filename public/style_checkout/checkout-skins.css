@@ -973,6 +973,7 @@
     opacity: 0.75;
     cursor: progress;
 }
+
 .ck-step-next.ck-loading::after {
     content: "";
     display: inline-block;
@@ -985,6 +986,24 @@
     border-radius: 50%;
     animation: ck-spin 0.7s linear infinite;
 }
+
 @keyframes ck-spin {
     to { transform: rotate(360deg); }
+}
+
+.ck-f-multistep:not(.ck-on-payment) .ck-payment-discount {
+    display: none !important;
+}
+
+.ck-price {
+    display: contents;
+}
+
+.ck-f-multistep:not(.ck-on-payment) .ck-price-pay:has(~ .ck-price-base) {
+    display: none !important;
+}
+
+.enter-info:not(.ck-f-multistep) .ck-price-base,
+.ck-on-payment .ck-price-base {
+    display: none !important;
 }
