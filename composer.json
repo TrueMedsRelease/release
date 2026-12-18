@@ -15,12 +15,12 @@
         "laravel/tinker": "^2.8",
         "mews/captcha": "3.4.6",
         "phattarachai/laravel-mobile-detect": "^1.0",
-        "symfony/css-selector": "6.4",
-        "symfony/event-dispatcher": "6.4",
-        "symfony/http-client": "6.4",
-        "symfony/string": "6.4",
-        "symfony/yaml": "6.4",
-        "web-token/jwt-library": "3.4",
+        "symfony/css-selector": "^6.4",
+        "symfony/event-dispatcher": "^6.4",
+        "symfony/http-client": "^6.4",
+        "symfony/string": "^6.4",
+        "symfony/yaml": "^6.4",
+        "web-token/jwt-library": "^3.4",
         "intervention/image": "3.11.2"
     },
     "require-dev": {
@@ -72,6 +72,15 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4m8w-st5d-6d84": "nesbot/carbon 2.x: no fixed release in the 2.x line that Laravel 10 allows (illuminate/support requires carbon ^2). Remove after upgrading to Laravel 11+.",
+                    "PKSA-f7y1-63y2-26n7": "nesbot/carbon 2.x: see above.",
+                    "PKSA-csyb-yc4p-mnbs": "nesbot/carbon 2.x: see above."
+                }
+            }
         }
     },
     "minimum-stability": "stable",
