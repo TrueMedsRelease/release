@@ -96,7 +96,8 @@ return [
             'verify_with_identifier' => false,
             'input_placeholder'      => null,
             'button_text'            => 'bot_btn',
-            'bot_url'                => '', // пример: https://discord.gg/yourinvite
+            // OAuth-ссылка бота. На серверах без доступа к true-serv в redirect_uri ставить зеркало tm-serv.net
+            'bot_url'                => env('DISCORD_BOT_URL', ''),
         ],
         // Пример будущего канала — просто раскомментировать/добавить:
         // 'viber' => ['enabled' => true, 'title' => 'Viber', 'requires_identifier' => true, ...],

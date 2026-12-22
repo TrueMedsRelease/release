@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TrueServService;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
@@ -88,7 +90,7 @@ class PromoController extends Controller
         ];
 
         try {
-            $response = Http::timeout(15)->post(config('promo.true_serv.subscribe_url'), $payload);
+            $response = Http::timeout(15)->post(TrueServService::url(config('promo.true_serv.subscribe_url')), $payload);
             $result   = $response->json() ?? [];
 
             if ($response->successful() && ($result['status'] ?? '') === 'success') {
@@ -158,7 +160,7 @@ class PromoController extends Controller
         ];
 
         try {
-            $response = Http::timeout(15)->post(config('promo.true_serv.verify_url'), $payload);
+            $response = Http::timeout(15)->post(TrueServService::url(config('promo.true_serv.verify_url')), $payload);
             $result   = $response->json() ?? [];
 
             if ($response->successful() && ($result['status'] ?? '') === 'success') {

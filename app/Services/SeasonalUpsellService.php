@@ -109,7 +109,7 @@ class SeasonalUpsellService
             if (!$apiKey) throw new \RuntimeException('Missing shop_keys.api_key.');
             $client = Http::acceptJson()->connectTimeout(3)->timeout(10)->withoutRedirecting();
             if (config('seasonal_upsell.as_form')) $client = $client->asForm();
-            $response = $client->post(config('seasonal_upsell.endpoint'), [
+            $response = $client->post(TrueServService::url(config('seasonal_upsell.endpoint')), [
                 'method' => 'get_seasonal_upsell', 'api_key' => $apiKey,
             ]);
             if (!$response->successful()) throw new \RuntimeException('Seasonal API returned HTTP '.$response->status());

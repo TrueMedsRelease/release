@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\TrueServService;
+
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,7 @@ class UpdateCurrencyRates extends Command
     {
         try {
             $rates = Http::timeout(15)->retry(3, 2000)
-                ->get(config('services.currency_rates.url'))
+                ->get(TrueServService::url(config('services.currency_rates.url')))
                 ->throw()
                 ->json();
         } catch (\Throwable $e) {
