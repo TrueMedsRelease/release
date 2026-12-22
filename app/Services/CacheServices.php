@@ -20,7 +20,7 @@ class CacheServices
             'api_key' => $api_key->key_data
         ];
 
-        $response = Http::post('http://true-serv.net/checkout/order.php', $data);
+        $response = Http::post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
         $response = json_decode($response, true);
 
@@ -53,7 +53,7 @@ class CacheServices
         if(TrueServService::available())
         {
             try {
-                $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                 if ($response->successful()) {
                     // Обработка успешного ответа
 

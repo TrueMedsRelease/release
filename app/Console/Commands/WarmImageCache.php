@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Services\TrueServService;
+
 use App\Models\Product;
 use Illuminate\Console\Command;
 
@@ -45,7 +47,7 @@ class WarmImageCache extends Command
                 continue;
             }
 
-            $url = 'https://true-serv.net/support/images_for_shops/image_return_new.php?pill='
+            $url = 'https://' . TrueServService::host() . '/support/images_for_shops/image_return_new.php?pill='
                  . urlencode($image) . '&img=' . $ext . '&url=' . $water;
 
             // Качаем через cURL с принудительным IPv4 и игнором SSL

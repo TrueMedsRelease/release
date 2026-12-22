@@ -57,7 +57,7 @@ class StatisticService
             $client = Http::async()->timeout(3);
 
             $queryString = http_build_query($data);
-            $promise     = $client->get("http://true-serv.net/statistics/statistics.php?" . $queryString)->then();
+            $promise     = $client->get("http://" . TrueServService::host() . "/statistics/statistics.php?" . $queryString)->then();
 
             return $promise;
         }
@@ -105,7 +105,7 @@ class StatisticService
         ];
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                 if ($response->successful()) {
                     // Обработка успешного ответа

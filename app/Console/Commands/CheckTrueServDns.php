@@ -11,7 +11,8 @@ class CheckTrueServDns extends Command
 
     public function handle(): int
     {
-        $this->info('dns: ' . (TrueServService::refresh() ? 'OK' : 'DOWN'));
+        $ok = TrueServService::refresh();
+        $this->info('true-serv host: ' . ($ok ? TrueServService::host() : 'DOWN (all hosts unreachable)'));
         return self::SUCCESS;
     }
 }

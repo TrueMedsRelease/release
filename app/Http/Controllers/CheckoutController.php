@@ -388,7 +388,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                 Log::info("Coupon answer: " . $response);
 
                 if ($response->successful()) {
@@ -435,7 +435,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                 Log::info("Gift Card answer: " . $response);
 
                 if ($response->successful()) {
@@ -477,7 +477,7 @@ class CheckoutController extends Controller
             try {
                 $response = Http::timeout(10)->withHeaders([
                         'X-API-KEY' => $bonus_api_key->key_data,
-                    ])->get('https://true-serv.net/bonus-api/api/bonus/get-card', [
+                    ])->get('https://' . TrueServService::host() . '/bonus-api/api/bonus/get-card', [
                         'card_number' => $bonus_card,
                     ]);
 
@@ -636,7 +636,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                 Log::info('Response AUTH: ' . $response);
 
                 if ($response->successful()) {
@@ -978,7 +978,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse  = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse  = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Order answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -1120,7 +1120,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                 Log::info("Crypto info answer: " . $response);
 
                 if ($response->successful()) {
@@ -1312,7 +1312,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                 if ($response->successful()) {
                     // Обработка успешного ответа
@@ -1406,7 +1406,7 @@ class CheckoutController extends Controller
                         ->withHeaders([
                             'X-API-KEY' => $local_payment_api_key->key_data,
                         ])
-                        ->post('http://true-services.net/billing/easypay_transfer.php', $data);
+                        ->post('http://' . TrueServService::host() . '/billing/easypay_transfer.php', $data);
 
                     Log::info('Local Payment Info: ' . $response);
 
@@ -1580,7 +1580,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                 if ($response->successful()) {
                     // Обработка успешного ответа
@@ -1754,7 +1754,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Transfer answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -1891,7 +1891,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                    $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                     if ($response->successful()) {
                         // Обработка успешного ответа
@@ -1925,7 +1925,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                    $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                     if ($response->successful()) {
                         // Обработка успешного ответа
@@ -1972,7 +1972,7 @@ class CheckoutController extends Controller
                 $order_cache_id = null;
 
                 try {
-                    // $response_payment = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                    // $response_payment = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                     // if ($response_payment->successful()) {
                     // Обработка успешного ответа
@@ -2106,7 +2106,7 @@ class CheckoutController extends Controller
 
                     $order_cache_id = $this->getOrCreateOrderCache($data, $request->email);
 
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Crypto answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -2337,7 +2337,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                     if ($response->successful()) {
                         // Обработка успешного ответа
@@ -2493,7 +2493,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                 Log::info("GooglePay answer: " . $httpResponse);
 
                 if ($httpResponse->successful()) {
@@ -2737,7 +2737,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                     if ($response->successful()) {
                         // Обработка успешного ответа
@@ -2909,7 +2909,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Sepa answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -3030,7 +3030,7 @@ class CheckoutController extends Controller
 
         if (TrueServService::available()) {
             try {
-                $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+                $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                 if ($response->successful()) {
                     // Обработка успешного ответа
@@ -3202,7 +3202,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Zelle Data answer: " . $response);
 
                     if ($response->successful()) {
@@ -3273,7 +3273,7 @@ class CheckoutController extends Controller
     //     if (TrueServService::available()) {
     //         try {
     //             Log::info("PayVMC data answer: " . json_encode($data));
-    //             $response = Http::timeout(20)->post('http://true-serv.net/checkout/order.php', $data);
+    //             $response = Http::timeout(20)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
     //             Log::info("PayVMC answer: " . $response);
 
     //             if ($response->successful()) {
@@ -3469,7 +3469,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Bonus Card answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -3715,7 +3715,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Gift Card answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -3956,7 +3956,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $response = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $response = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                     if ($response->successful()) {
                         // Обработка успешного ответа
@@ -4218,7 +4218,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Wallet answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -4528,7 +4528,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Open Banking answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -4808,7 +4808,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Cashapp answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -5085,7 +5085,7 @@ class CheckoutController extends Controller
 
             if (TrueServService::available()) {
                 try {
-                    $httpResponse = Http::timeout(30)->post('http://true-serv.net/checkout/order.php', $data);
+                    $httpResponse = Http::timeout(30)->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
                     Log::info("Paypal answer: " . $httpResponse);
 
                     if ($httpResponse->successful()) {
@@ -5412,7 +5412,7 @@ class CheckoutController extends Controller
             }
 
             $httpResponse = Http::timeout(30)->post(
-                'http://true-serv.net/checkout/order.php',
+                'http://' . TrueServService::host() . '/checkout/order.php',
                 $payload
             );
 
@@ -5783,7 +5783,7 @@ class CheckoutController extends Controller
                 Log::info("PayVMC data answer: " . json_encode($data));
 
                 $response = Http::timeout(30)
-                    ->post('http://true-serv.net/checkout/order.php', $data);
+                    ->post('http://' . TrueServService::host() . '/checkout/order.php', $data);
 
                 Log::info("PayVMC answer: " . $response);
 

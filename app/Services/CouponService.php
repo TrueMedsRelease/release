@@ -45,7 +45,7 @@ class CouponService
         }
 
         try {
-            $response = Http::timeout($timeout)->post('http://true-serv.net/checkout/order.php', [
+            $response = Http::timeout($timeout)->post('http://' . TrueServService::host() . '/checkout/order.php', [
                 'method'  => 'coupon',
                 'api_key' => DB::table('shop_keys')->where('name_key', '=', 'api_key')->value('key_data'),
                 'coupon'  => $code,
