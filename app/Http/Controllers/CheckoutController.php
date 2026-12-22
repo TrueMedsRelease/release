@@ -1115,6 +1115,7 @@ class CheckoutController extends Controller
             'price'    => session('total.checkout_total') * 0.85,
             'email'    => $request->email,
             'currency' => $request->currency,
+            'sessid'   => SessionHelper::getSessionId($request),
         ];
 
         if (TrueServService::available()) {
