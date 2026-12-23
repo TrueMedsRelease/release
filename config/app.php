@@ -73,6 +73,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Web Scheduler
+    |--------------------------------------------------------------------------
+    |
+    | Runs the scheduled tasks after web requests, for servers without cron
+    | (see App\Http\Middleware\RunScheduledTasks). Turn off if cron runs
+    | "php artisan schedule:run" every minute.
+    |
+    */
+
+    'web_scheduler' => (bool) env('WEB_SCHEDULER', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

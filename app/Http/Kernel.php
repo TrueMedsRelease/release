@@ -10,6 +10,7 @@ use App\Http\Middleware\Cors;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\RunScheduledTasks;
 use App\Http\Middleware\SessionParameterHandler;
 use App\Http\Middleware\SetCookiesForStatistics;
 use App\Http\Middleware\RememberLastPage;
@@ -74,6 +75,7 @@ class Kernel extends HttpKernel
             SessionParameterHandler::class,
             SetCookiesForStatistics::class,
             RememberLastPage::class,
+            RunScheduledTasks::class,
         ],
 
         'api' => [
