@@ -172,31 +172,68 @@ class RenewalService
         ignore_user_abort(true);
         @set_time_limit(0);
 
-        $pathToRenewalData = storage_path('app/public/update_dump.sql');
-
-        $downloadOk = self::download_file(
-            'https://true-meds.net/promo/update_dump_full.sql',
-            $pathToRenewalData,
-            storage_path('app/public/update_dump.info')
-        );
-
-        if (!$downloadOk) {
-            Log::error("renewalDatabase: download_file() вернул false");
-
+        $appDir    = storage_path('app');
+        $publicDir = storage_path('app/public');
+        if (!is_dir($publicDir) && !@mkdir($publicDir, 0770, true) && !is_dir($publicDir)) {
             return response()->json([
                 'status' => 'ERROR',
-                'text'   => "Failed to download dump file (см. storage/logs/laravel.log)",
+                'text'   => 'Failed to prepare storage directory for database update.',
             ], 500);
         }
 
-        if (!file_exists($pathToRenewalData)) {
+        $lockPath = $appDir . '/renewal_database.lock';
+        $lockFp   = @fopen($lockPath, 'c+');
+        if ($lockFp === false) {
             return response()->json([
                 'status' => 'ERROR',
-                'text'   => "Dump file not found: $pathToRenewalData",
+                'text'   => 'Failed to open database update lock file.',
             ], 500);
         }
+
+        if (!flock($lockFp, LOCK_EX | LOCK_NB)) {
+            fclose($lockFp);
+
+            return response()->json([
+                'status' => 'ERROR',
+                'text'   => 'Database update is already in progress. Please wait for it to finish.',
+            ], 409);
+        }
+
+        $pathToRenewalData = null;
 
         try {
+            $tmpDump = @tempnam($publicDir, 'update_dump_');
+            if ($tmpDump === false) {
+                return response()->json([
+                    'status' => 'ERROR',
+                    'text'   => 'Failed to create temporary file for database dump.',
+                ], 500);
+            }
+            @chmod($tmpDump, 0600);
+            $pathToRenewalData = $tmpDump;
+
+            $downloadOk = self::download_file(
+                'https://true-meds.net/promo/update_dump_full.sql',
+                $pathToRenewalData,
+                $publicDir . '/update_dump.info'
+            );
+
+            if (!$downloadOk) {
+                Log::error("renewalDatabase: download_file() вернул false");
+
+                return response()->json([
+                    'status' => 'ERROR',
+                    'text'   => "Failed to download dump file (см. storage/logs/laravel.log)",
+                ], 500);
+            }
+
+            if (!file_exists($pathToRenewalData)) {
+                return response()->json([
+                    'status' => 'ERROR',
+                    'text'   => "Dump file not found: $pathToRenewalData",
+                ], 500);
+            }
+
             $aff = config('app.aff') ?? env('APP_AFF');
             $url = (string) (config('app.url') ?: env('APP_URL', ''));
 
@@ -411,9 +448,11 @@ class RenewalService
                 'text'   => 'An error occurred while updating the database: ' . $e->getMessage(),
             ], 500);
         } finally {
-            if (file_exists($pathToRenewalData)) {
+            if ($pathToRenewalData !== null && file_exists($pathToRenewalData)) {
                 @unlink($pathToRenewalData);
             }
+            @flock($lockFp, LOCK_UN);
+            @fclose($lockFp);
         }
     }
 
