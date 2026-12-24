@@ -86,6 +86,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Shop Code Renewal Mode
+    |--------------------------------------------------------------------------
+    |
+    | "direct" runs git pull via PHP exec() (default for standalone affiliate installs).
+    | "queue" writes storage/app/renewal_shop.request for an external privileged worker
+    | (used on hardened servers where PHP-FPM has read-only code and exec() disabled).
+    |
+    */
+
+    'renewal_mode' => env('RENEWAL_MODE', 'direct'),
+
+    'aff' => env('APP_AFF'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |
